@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affinità — Test di Compatibilità</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --surface: #141417;
+    --surface2: #1c1c21;
+    --border: #2a2a32;
+    --gold: #c9a96e;
+    --gold-light: #e8c98a;
+    --rose: #c97a7a;
+    --text: #e8e4dc;
+    --muted: #7a7888;
+    --accent: #8b7cf8;
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘DM Sans’, sans-serif;
+min-height: 100vh;
+overflow-x: hidden;
+}
+
+/* Ambient background */
+body::before {
+content: ‘’;
+position: fixed;
+inset: 0;
+background:
+radial-gradient(ellipse 60% 40% at 20% 20%, rgba(201,169,110,0.06) 0%, transparent 60%),
+radial-gradient(ellipse 50% 50% at 80% 80%, rgba(139,124,248,0.05) 0%, transparent 60%),
+radial-gradient(ellipse 40% 40% at 50% 50%, rgba(201,122,122,0.03) 0%, transparent 70%);
+pointer-events: none;
+z-index: 0;
+}
+
+.app {
+position: relative;
+z-index: 1;
+max-width: 680px;
+margin: 0 auto;
+padding: 40px 20px 80px;
+}
+
+/* Header */
+.header {
+text-align: center;
+margin-bottom: 56px;
+animation: fadeDown 0.8s ease both;
+}
+
+.header .eyebrow {
+font-family: ‘DM Sans’, sans-serif;
+font-size: 10px;
+letter-spacing: 0.3em;
+text-transform: uppercase;
+color: var(–gold);
+margin-bottom: 16px;
+opacity: 0.8;
+}
+
+.header h1 {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: clamp(48px, 8vw, 72px);
+font-weight: 300;
+line-height: 1;
+letter-spacing: -0.02em;
+color: var(–text);
+margin-bottom: 12px;
+}
+
+.header h1 em {
+font-style: italic;
+color: var(–gold-light);
+}
+
+.header p {
+font-size: 14px;
+color: var(–muted);
+max-width: 380px;
+margin: 0 auto;
+line-height: 1.6;
+}
+
+/* Step indicator */
+.step-indicator {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 0;
+margin-bottom: 40px;
+animation: fadeUp 0.6s 0.2s ease both;
+}
+
+.step-dot {
+width: 8px; height: 8px;
+border-radius: 50%;
+background: var(–border);
+transition: all 0.4s ease;
+}
+.step-dot.active { background: var(–gold); transform: scale(1.3); }
+.step-dot.done { background: var(–gold); opacity: 0.4; }
+.step-line {
+width: 32px; height: 1px;
+background: var(–border);
+transition: background 0.4s ease;
+}
+.step-line.done { background: var(–gold); opacity: 0.4; }
+
+/* Player card */
+.player-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 20px;
+padding: 32px;
+margin-bottom: 24px;
+animation: fadeUp 0.5s ease both;
+position: relative;
+overflow: hidden;
+}
+
+.player-card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+opacity: 0.4;
+}
+
+.player-label {
+display: flex;
+align-items: center;
+gap: 12px;
+margin-bottom: 28px;
+}
+
+.player-avatar {
+width: 40px; height: 40px;
+border-radius: 50%;
+display: flex; align-items: center; justify-content: center;
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 18px;
+font-weight: 500;
+border: 1px solid;
+}
+.player-avatar.p1 { background: rgba(201,169,110,0.1); border-color: rgba(201,169,110,0.3); color: var(–gold); }
+.player-avatar.p2 { background: rgba(139,124,248,0.1); border-color: rgba(139,124,248,0.3); color: var(–accent); }
+
+.player-info h3 {
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+font-weight: 500;
+color: var(–text);
+letter-spacing: 0.05em;
+}
+.player-info span {
+font-size: 11px;
+color: var(–muted);
+}
+
+/* Name input screen */
+.name-screen {
+display: flex;
+flex-direction: column;
+gap: 16px;
+}
+
+.name-group {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.name-group label {
+font-size: 12px;
+letter-spacing: 0.08em;
+text-transform: uppercase;
+color: var(–muted);
+}
+
+.fancy-input {
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 14px 18px;
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 20px;
+font-weight: 300;
+color: var(–text);
+width: 100%;
+outline: none;
+transition: border-color 0.3s, box-shadow 0.3s;
+}
+.fancy-input:focus {
+border-color: var(–gold);
+box-shadow: 0 0 0 3px rgba(201,169,110,0.08);
+}
+.fancy-input::placeholder { color: var(–muted); opacity: 0.5; }
+
+/* Type selector */
+.type-selector {
+display: grid;
+grid-template-columns: 1fr 1fr 1fr;
+gap: 10px;
+margin-top: 8px;
+}
+
+.type-btn {
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 12px;
+padding: 14px 10px;
+cursor: pointer;
+text-align: center;
+transition: all 0.3s ease;
+color: var(–muted);
+font-size: 12px;
+font-family: ‘DM Sans’, sans-serif;
+letter-spacing: 0.05em;
+}
+.type-btn .icon { font-size: 20px; display: block; margin-bottom: 6px; }
+.type-btn:hover { border-color: var(–gold); color: var(–gold); background: rgba(201,169,110,0.05); }
+.type-btn.selected { border-color: var(–gold); color: var(–gold); background: rgba(201,169,110,0.08); }
+
+/* Question card */
+.question-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 20px;
+padding: 36px;
+animation: fadeUp 0.4s ease both;
+position: relative;
+overflow: hidden;
+}
+
+.question-card::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+opacity: 0.3;
+}
+
+.question-meta {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 24px;
+}
+
+.q-counter {
+font-size: 11px;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+color: var(–gold);
+opacity: 0.7;
+}
+
+.q-category {
+font-size: 10px;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+color: var(–muted);
+background: var(–surface2);
+padding: 4px 10px;
+border-radius: 20px;
+border: 1px solid var(–border);
+}
+
+.question-text {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: clamp(20px, 3.5vw, 26px);
+font-weight: 400;
+line-height: 1.4;
+color: var(–text);
+margin-bottom: 32px;
+}
+
+/* Progress bar */
+.progress-bar {
+height: 2px;
+background: var(–border);
+border-radius: 2px;
+margin-bottom: 28px;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+background: linear-gradient(90deg, var(–gold), var(–gold-light));
+border-radius: 2px;
+transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Options */
+.options {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.option-btn {
+background: var(–surface2);
+border: 1px solid var(–border);
+border-radius: 14px;
+padding: 16px 20px;
+cursor: pointer;
+text-align: left;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+color: var(–muted);
+transition: all 0.25s ease;
+display: flex;
+align-items: center;
+gap: 14px;
+line-height: 1.4;
+}
+
+.option-letter {
+width: 28px; height: 28px;
+border-radius: 8px;
+border: 1px solid var(–border);
+display: flex; align-items: center; justify-content: center;
+font-size: 11px;
+font-weight: 500;
+letter-spacing: 0.05em;
+flex-shrink: 0;
+transition: all 0.25s ease;
+color: var(–muted);
+}
+
+.option-btn:hover {
+border-color: rgba(201,169,110,0.4);
+color: var(–text);
+background: rgba(201,169,110,0.04);
+transform: translateX(4px);
+}
+.option-btn:hover .option-letter {
+border-color: rgba(201,169,110,0.4);
+color: var(–gold);
+}
+
+.option-btn.selected {
+border-color: var(–gold);
+color: var(–text);
+background: rgba(201,169,110,0.07);
+transform: translateX(4px);
+}
+.option-btn.selected .option-letter {
+background: var(–gold);
+border-color: var(–gold);
+color: var(–bg);
+}
+
+/* Buttons */
+.btn-primary {
+background: linear-gradient(135deg, var(–gold), #b8943a);
+color: #0d0a04;
+border: none;
+border-radius: 14px;
+padding: 16px 32px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 14px;
+font-weight: 500;
+letter-spacing: 0.04em;
+cursor: pointer;
+transition: all 0.3s ease;
+display: inline-flex;
+align-items: center;
+gap: 8px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,169,110,0.3); }
+.btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-ghost {
+background: transparent;
+border: 1px solid var(–border);
+color: var(–muted);
+border-radius: 14px;
+padding: 14px 24px;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+cursor: pointer;
+transition: all 0.3s ease;
+}
+.btn-ghost:hover { border-color: var(–gold); color: var(–gold); }
+
+.btn-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-top: 32px;
+gap: 12px;
+}
+
+/* Transition screen */
+.transition-screen {
+text-align: center;
+padding: 60px 40px;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 20px;
+animation: fadeUp 0.5s ease both;
+position: relative;
+overflow: hidden;
+}
+
+.transition-screen::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–accent), transparent);
+opacity: 0.5;
+}
+
+.done-icon {
+font-size: 48px;
+margin-bottom: 20px;
+display: block;
+}
+
+.transition-screen h2 {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 32px;
+font-weight: 300;
+margin-bottom: 12px;
+}
+.transition-screen p {
+color: var(–muted);
+font-size: 14px;
+line-height: 1.6;
+max-width: 320px;
+margin: 0 auto 32px;
+}
+
+/* Results */
+.results-screen {
+animation: fadeUp 0.6s ease both;
+}
+
+.results-header {
+text-align: center;
+margin-bottom: 40px;
+}
+
+.compatibility-ring {
+position: relative;
+width: 180px;
+height: 180px;
+margin: 0 auto 32px;
+}
+
+.compatibility-ring svg {
+width: 100%;
+height: 100%;
+transform: rotate(-90deg);
+}
+
+.ring-bg { fill: none; stroke: var(–border); stroke-width: 6; }
+.ring-fill {
+fill: none;
+stroke-width: 6;
+stroke-linecap: round;
+transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ring-center {
+position: absolute;
+inset: 0;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+}
+
+.ring-pct {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 48px;
+font-weight: 300;
+line-height: 1;
+color: var(–text);
+}
+.ring-label {
+font-size: 10px;
+letter-spacing: 0.2em;
+text-transform: uppercase;
+color: var(–muted);
+margin-top: 4px;
+}
+
+.results-title {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 28px;
+font-weight: 300;
+margin-bottom: 8px;
+}
+.results-subtitle {
+color: var(–muted);
+font-size: 13px;
+}
+
+/* Scores grid */
+.scores-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+margin-bottom: 20px;
+}
+
+.score-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 16px;
+padding: 20px;
+transition: border-color 0.3s;
+}
+.score-card:hover { border-color: rgba(201,169,110,0.2); }
+
+.score-card .sc-label {
+font-size: 11px;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+color: var(–muted);
+margin-bottom: 10px;
+}
+.score-card .sc-bar {
+height: 3px;
+background: var(–border);
+border-radius: 3px;
+margin-bottom: 8px;
+overflow: hidden;
+}
+.score-card .sc-fill {
+height: 100%;
+border-radius: 3px;
+transition: width 1s 0.5s ease;
+}
+.score-card .sc-pct {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 22px;
+color: var(–text);
+}
+
+/* Analysis block */
+.analysis-block {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 20px;
+padding: 28px;
+margin-bottom: 16px;
+position: relative;
+overflow: hidden;
+}
+.analysis-block::before {
+content: ‘’;
+position: absolute;
+top: 0; left: 0; right: 0;
+height: 1px;
+background: linear-gradient(90deg, transparent, var(–gold), transparent);
+opacity: 0.25;
+}
+
+.analysis-block h4 {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 18px;
+font-weight: 400;
+margin-bottom: 12px;
+color: var(–gold-light);
+}
+.analysis-block p {
+font-size: 13px;
+color: var(–muted);
+line-height: 1.7;
+}
+
+/* Players comparison */
+.players-row {
+display: flex;
+gap: 12px;
+margin-bottom: 20px;
+}
+.player-result-card {
+flex: 1;
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 16px;
+padding: 20px;
+text-align: center;
+}
+.player-result-card .prn {
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 22px;
+margin-bottom: 4px;
+}
+.player-result-card .prt {
+font-size: 11px;
+color: var(–muted);
+letter-spacing: 0.05em;
+}
+.player-result-card .prt strong {
+color: var(–gold);
+display: block;
+font-size: 12px;
+margin-top: 6px;
+}
+
+.vs-badge {
+display: flex;
+align-items: center;
+justify-content: center;
+font-family: ‘Cormorant Garamond’, serif;
+font-size: 14px;
+color: var(–muted);
+padding-top: 20px;
+}
+
+/* Reset button */
+.reset-area {
+text-align: center;
+margin-top: 40px;
+}
+
+/* Animations */
+@keyframes fadeDown {
+from { opacity: 0; transform: translateY(-20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeUp {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 480px) {
+.scores-grid { grid-template-columns: 1fr; }
+.type-selector { grid-template-columns: 1fr 1fr 1fr; }
+}
+</style>
+
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="eyebrow">Psicologia della compatibilità</div>
+    <h1><em>Affinità</em></h1>
+    <p>Un'analisi psicologica profonda per scoprire il livello di compatibilità tra due persone</p>
+  </div>
+
+  <div id="root"></div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const QUESTIONS = [
+  {
+    id: 1, category: "Personalità",
+    text: "Come ti senti tipicamente in una serata libera senza impegni?",
+    options: [
+      { text: "Cerco compagnia, una festa o un aperitivo con gli amici", scores: { E: 3, A: 1 } },
+      { text: "Mi piace stare con una o due persone intime", scores: { E: 2, A: 2 } },
+      { text: "Ricarico le energie da solo, libro o serie TV", scores: { E: 0, A: 3 } },
+      { text: "Dipende dall'umore, non ho una preferenza fissa", scores: { E: 1, A: 2 } }
+    ]
+  },
+  {
+    id: 2, category: "Valori",
+    text: "Quale di questi obiettivi senti più vicino a te in questo momento della vita?",
+    options: [
+      { text: "Carriera e successo professionale", scores: { V: 3, S: 0 } },
+      { text: "Relazioni profonde e famiglia", scores: { V: 1, S: 3 } },
+      { text: "Libertà, viaggi e nuove esperienze", scores: { V: 2, S: 1 } },
+      { text: "Crescita personale e benessere interiore", scores: { V: 2, S: 2 } }
+    ]
+  },
+  {
+    id: 3, category: "Conflitti",
+    text: "Quando hai un disaccordo con qualcuno che ti è vicino, come reagisci di solito?",
+    options: [
+      { text: "Affronto il problema subito e direttamente", scores: { C: 3, P: 1 } },
+      { text: "Aspetto che si calmi la situazione, poi ne parlo", scores: { C: 2, P: 2 } },
+      { text: "Tendo a evitare il conflitto, preferisco la pace", scores: { C: 0, P: 3 } },
+      { text: "Dipende dall'importanza della questione", scores: { C: 2, P: 2 } }
+    ]
+  },
+  {
+    id: 4, category: "Stile di vita",
+    text: "Come preferisci trascorrere il tempo libero?",
+    options: [
+      { text: "Attività all'aperto, sport, movimento", scores: { L: 3, I: 0 } },
+      { text: "Cultura, musei, concerti, teatro", scores: { L: 1, I: 3 } },
+      { text: "Socializzare, uscite, vita notturna", scores: { L: 2, I: 1 } },
+      { text: "Casa, hobby creativi, relax", scores: { L: 1, I: 2 } }
+    ]
+  },
+  {
+    id: 5, category: "Emotività",
+    text: "Come gestisci le tue emozioni quando sei sotto pressione?",
+    options: [
+      { text: "Le esprimo apertamente, ho bisogno di parlarne", scores: { EM: 3, ST: 0 } },
+      { text: "Le elaboro internamente, poi le condivido con chi mi è vicino", scores: { EM: 2, ST: 2 } },
+      { text: "Mi concentro sulle soluzioni, le emozioni vengono dopo", scores: { EM: 0, ST: 3 } },
+      { text: "Cerco distrazione finché la tensione non passa", scores: { EM: 1, ST: 1 } }
+    ]
+  },
+  {
+    id: 6, category: "Futuro",
+    text: "Come vedi il tuo futuro nei prossimi 5 anni?",
+    options: [
+      { text: "Ho un piano preciso e lo sto seguendo", scores: { F: 3, O: 0 } },
+      { text: "Ho delle mete ma sono flessibile", scores: { F: 2, O: 2 } },
+      { text: "Preferisco vivere giorno per giorno", scores: { F: 0, O: 3 } },
+      { text: "Sogno in grande ma faccio fatica a pianificare", scores: { F: 1, O: 2 } }
+    ]
+  },
+  {
+    id: 7, category: "Comunicazione",
+    text: "In una relazione (amicale, romantica o lavorativa), cosa valorizzi di più?",
+    options: [
+      { text: "La lealtà e la coerenza nel tempo", scores: { K: 3, X: 0 } },
+      { text: "La stimolazione intellettuale e il dialogo profondo", scores: { K: 1, X: 3 } },
+      { text: "Il divertimento e la leggerezza condivisa", scores: { K: 1, X: 1 } },
+      { text: "Il supporto emotivo nei momenti difficili", scores: { K: 2, X: 2 } }
+    ]
+  },
+  {
+    id: 8, category: "Adattabilità",
+    text: "Come reagisci di fronte a un cambiamento inaspettato nei tuoi piani?",
+    options: [
+      { text: "Mi adatto facilmente, sono flessibile", scores: { AD: 3, R: 0 } },
+      { text: "Ci metto un po', ma poi trovo la soluzione", scores: { AD: 2, R: 1 } },
+      { text: "Mi dà fastidio, ho bisogno di ordine e prevedibilità", scores: { AD: 0, R: 3 } },
+      { text: "Dipende dal tipo di cambiamento", scores: { AD: 2, R: 2 } }
+    ]
+  },
+  {
+    id: 9, category: "Affettività",
+    text: "Come esprimi il tuo affetto verso le persone a cui tieni?",
+    options: [
+      { text: "Con parole dirette, dico esplicitamente ciò che provo", scores: { AF: 3, PR: 0 } },
+      { text: "Con gesti e attenzioni quotidiane", scores: { AF: 1, PR: 3 } },
+      { text: "Condividendo tempo ed esperienze insieme", scores: { AF: 2, PR: 2 } },
+      { text: "Sono riservato, ma ci sono quando è importante", scores: { AF: 0, PR: 2 } }
+    ]
+  },
+  {
+    id: 10, category: "Visione del mondo",
+    text: "Quale frase ti descrive meglio?",
+    options: [
+      { text: "\"Ogni persona è responsabile della propria felicità\"", scores: { W: 3, G: 0 } },
+      { text: "\"Siamo profondamente influenzati da chi ci sta vicino\"", scores: { W: 1, G: 3 } },
+      { text: "\"La vita è un equilibrio tra autonomia e connessione\"", scores: { W: 2, G: 2 } },
+      { text: "\"Non mi faccio troppe domande, vivo il presente\"", scores: { W: 1, G: 1 } }
+    ]
+  }
+];
+
+const LETTERS = ['A','B','C','D'];
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  phase: 'setup', // setup | quiz1 | transition | quiz2 | results
+  relType: 'romantica',
+  names: ['',''],
+  answers: [[],[]], // answers[0] = player1's answers (0-3 index)
+  currentQ: 0,
+  currentPlayer: 0
+};
+
+// ============================================================
+// SCORING
+// ============================================================
+function computeScores(answers) {
+  const s = { E:0, A:0, V:0, S:0, C:0, P:0, L:0, I:0, EM:0, ST:0, F:0, O:0, K:0, X:0, AD:0, R:0, AF:0, PR:0, W:0, G:0 };
+  answers.forEach((ansIdx, qi) => {
+    const opt = QUESTIONS[qi].options[ansIdx];
+    Object.entries(opt.scores).forEach(([k,v]) => { s[k] = (s[k]||0) + v; });
+  });
+  return s;
+}
+
+function getPersonalityType(s) {
+  const labels = [];
+  if (s.E > s.A) labels.push("Estroverso"); else labels.push("Introverso");
+  if (s.EM > s.ST) labels.push("Emotivo"); else labels.push("Razionale");
+  if (s.F > s.O) labels.push("Pianificatore"); else labels.push("Spontaneo");
+  return labels.join(" · ");
+}
+
+function calcCompatibility(s1, s2) {
+  // Dimension pairs with weights
+  const dims = [
+    { k1:'E', k2:'A', label:'Socialità', w:15, same: false },
+    { k1:'V', k2:'S', label:'Valori', w:20, same: true },
+    { k1:'C', k2:'P', label:'Gestione Conflitti', w:15, same: false },
+    { k1:'L', k2:'I', label:'Stile di Vita', w:10, same: false },
+    { k1:'EM', k2:'ST', label:'Emotività', w:15, same: false },
+    { k1:'F', k2:'O', label:'Visione del Futuro', w:10, same: true },
+    { k1:'AD', k2:'R', label:'Adattabilità', w:10, same: false },
+    { k1:'AF', k2:'PR', label:'Affettività', w:5, same: false }
+  ];
+
+  let totalW = 0, totalScore = 0;
+  const breakdown = [];
+
+  dims.forEach(d => {
+    const v1 = (s1[d.k1] || 0) - (s1[d.k2] || 0);
+    const v2 = (s2[d.k1] || 0) - (s2[d.k2] || 0);
+    const maxDiff = 9;
+    let pct;
+    if (d.same) {
+      // Same direction = good
+      const diff = Math.abs(v1 - v2);
+      pct = Math.max(0, 100 - (diff / maxDiff) * 100);
+    } else {
+      // Complementary = good (one high one low)
+      const sum = Math.abs(v1) + Math.abs(v2);
+      const agree = v1 * v2;
+      if (agree < 0) pct = 85 + Math.min(15, sum * 2); // complementary
+      else { const diff = Math.abs(v1-v2); pct = Math.max(40, 80 - (diff/maxDiff)*40); }
+    }
+    pct = Math.min(100, Math.round(pct));
+    totalScore += pct * d.w;
+    totalW += d.w;
+    breakdown.push({ label: d.label, pct });
+  });
+
+  const overall = Math.round(totalScore / totalW);
+  return { overall, breakdown };
+}
+
+function getCompatibilityLabel(pct) {
+  if (pct >= 85) return { label: "Affinità Profonda", color: "#c9a96e" };
+  if (pct >= 70) return { label: "Alta Compatibilità", color: "#8b7cf8" };
+  if (pct >= 55) return { label: "Buona Intesa", color: "#7ac4c9" };
+  if (pct >= 40) return { label: "Differenze Costruttive", color: "#c9a96e" };
+  return { label: "Mondi Distanti", color: "#c97a7a" };
+}
+
+function generateAnalysis(s1, s2, names, pct) {
+  const n1 = names[0], n2 = names[1];
+  const intro = s1.E > s1.A, intro2 = s2.E > s2.A;
+  const emotional1 = s1.EM > s1.ST, emotional2 = s2.EM > s2.ST;
+  const planner1 = s1.F > s1.O, planner2 = s2.F > s2.O;
+
+  let punti = "", sfide = "", consiglio = "";
+
+  // Punti di forza
+  if (intro !== intro2) punti += `La differenza tra la natura ${intro?'introversa':'estroversa'} di ${n1} e quella ${intro2?'introversa':'estroversa'} di ${n2} può generare un equilibrio stimolante: uno porta energia verso l'esterno, l'altro profondità verso l'interno. `;
+  else punti += `Entrambi condividono un orientamento ${intro?'introverso — tendono a preferire relazioni di qualità alla quantità':'estroverso — amano la socialità e traggono energia dal confronto'}. Questo crea una comprensione naturale delle reciproche esigenze. `;
+
+  if (planner1 === planner2) punti += `Hanno una visione del futuro allineata: entrambi ${planner1?'amano pianificare e lavorare su obiettivi chiari':'preferiscono la spontaneità e vivere il presente'}, il che riduce potenziali tensioni sulla direzione comune. `;
+
+  // Sfide
+  if (emotional1 !== emotional2) sfide += `${n1} tende a ${emotional1?'esprimere apertamente le emozioni':'elaborare razionalmente prima di condividerle'}, mentre ${n2} fa il contrario. Questo può creare incomprensioni nei momenti di tensione se non vengono esplicitati i rispettivi bisogni. `;
+  else sfide += `Entrambi gestiscono le emozioni in modo simile, il che facilita la comunicazione ma potrebbe rendere più difficile il supporto reciproco in momenti critici, poiché potrebbero reagire nella stessa direzione anziché bilanciarsi. `;
+
+  if (s1.C > s1.P && s2.C > s2.P) sfide += `Entrambi tendono ad affrontare i conflitti direttamente: importante che trovino uno stile di dialogo che non sfoci in confronti accesi. `;
+  else if (s1.P > s1.C && s2.P > s2.C) sfide += `Entrambi tendono ad evitare i conflitti: esiste il rischio che questioni importanti vengano lasciate irrisolte per troppo tempo. `;
+
+  // Consiglio
+  if (pct >= 70) consiglio = `L'allineamento tra ${n1} e ${n2} è solido. Il consiglio è di non dare per scontata questa intesa naturale: coltivare la comunicazione anche nei periodi tranquilli e continuare a sorprendersi reciprocamente è ciò che trasforma una buona compatibilità in una relazione duratura.`;
+  else if (pct >= 50) consiglio = `La differenza tra ${n1} e ${n2} non è un ostacolo ma una risorsa. Le aree di frizione, se affrontate con curiosità anziché difensività, possono diventare occasioni di crescita reciproca. La chiave è la comunicazione esplicita dei bisogni.`;
+  else consiglio = `${n1} e ${n2} portano mondi molto diversi. Questo può essere affascinante all'inizio, ma richiede un investimento consapevole nella comprensione reciproca. La domanda non è quanto sono simili, ma quanto sono disposti ad imparare l'uno dall'altro.`;
+
+  return { punti, sfide, consiglio };
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+const root = document.getElementById('root');
+
+function render() {
+  const { phase } = state;
+  if (phase === 'setup') renderSetup();
+  else if (phase === 'quiz1') renderQuiz(0);
+  else if (phase === 'transition') renderTransition();
+  else if (phase === 'quiz2') renderQuiz(1);
+  else if (phase === 'results') renderResults();
+}
+
+function renderSetup() {
+  root.innerHTML = `
+    <div class="player-card" style="animation-delay:0s">
+      <div class="player-label">
+        <div class="player-avatar p1">A</div>
+        <div class="player-info"><h3>PRIMA PERSONA</h3><span>Inserisci il nome</span></div>
+      </div>
+      <div class="name-group">
+        <label>Nome</label>
+        <input class="fancy-input" id="name1" placeholder="Come ti chiami?" maxlength="24" value="${state.names[0]}">
+      </div>
+    </div>
+
+    <div class="player-card" style="animation-delay:0.1s">
+      <div class="player-label">
+        <div class="player-avatar p2">B</div>
+        <div class="player-info"><h3>SECONDA PERSONA</h3><span>Inserisci il nome</span></div>
+      </div>
+      <div class="name-group">
+        <label>Nome</label>
+        <input class="fancy-input" id="name2" placeholder="Come ti chiami?" maxlength="24" value="${state.names[1]}">
+      </div>
+    </div>
+
+    <div class="player-card" style="animation-delay:0.2s">
+      <div class="name-group">
+        <label>Tipo di compatibilità</label>
+        <div class="type-selector">
+          <button class="type-btn ${state.relType==='romantica'?'selected':''}" onclick="setType('romantica')">
+            <span class="icon">💫</span>Romantica
+          </button>
+          <button class="type-btn ${state.relType==='amicale'?'selected':''}" onclick="setType('amicale')">
+            <span class="icon">🤝</span>Amicale
+          </button>
+          <button class="type-btn ${state.relType==='lavorativa'?'selected':''}" onclick="setType('lavorativa')">
+            <span class="icon">⚡</span>Lavorativa
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:32px">
+      <button class="btn-primary" id="startBtn" onclick="startQuiz()">
+        Inizia il questionario →
+      </button>
+    </div>
+  `;
+
+  document.getElementById('name1').addEventListener('input', e => { state.names[0] = e.target.value; updateStartBtn(); });
+  document.getElementById('name2').addEventListener('input', e => { state.names[1] = e.target.value; updateStartBtn(); });
+  updateStartBtn();
+}
+
+function updateStartBtn() {
+  const btn = document.getElementById('startBtn');
+  if (btn) btn.disabled = !(state.names[0].trim() && state.names[1].trim());
+}
+
+function setType(t) { state.relType = t; render(); }
+
+function startQuiz() {
+  if (!state.names[0].trim() || !state.names[1].trim()) return;
+  state.names[0] = state.names[0].trim();
+  state.names[1] = state.names[1].trim();
+  state.answers = [[],[]];
+  state.currentQ = 0;
+  state.phase = 'quiz1';
+  state.currentPlayer = 0;
+  render();
+}
+
+function renderQuiz(playerIdx) {
+  const q = QUESTIONS[state.currentQ];
+  const pct = (state.currentQ / 10) * 100;
+  const selected = state.answers[playerIdx][state.currentQ];
+  const pColor = playerIdx === 0 ? 'var(--gold)' : 'var(--accent)';
+  const pClass = playerIdx === 0 ? 'p1' : 'p2';
+  const pLetter = playerIdx === 0 ? 'A' : 'B';
+
+  root.innerHTML = `
+    <div class="player-label" style="margin-bottom:20px;justify-content:center;display:flex;align-items:center;gap:12px">
+      <div class="player-avatar ${pClass}">${pLetter}</div>
+      <div class="player-info">
+        <h3 style="font-size:15px">${state.names[playerIdx]}</h3>
+        <span>Risponde alle domande</span>
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${pct}%"></div>
+      </div>
+
+      <div class="question-meta">
+        <span class="q-counter">${state.currentQ + 1} / 10</span>
+        <span class="q-category">${q.category}</span>
+      </div>
+
+      <div class="question-text">${q.text}</div>
+
+      <div class="options">
+        ${q.options.map((opt, i) => `
+          <button class="option-btn ${selected === i ? 'selected' : ''}" onclick="selectOption(${i})">
+            <span class="option-letter">${LETTERS[i]}</span>
+            ${opt.text}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-ghost" onclick="prevQ()">← Indietro</button>
+        <button class="btn-primary" id="nextBtn" onclick="nextQ()" ${selected === undefined ? 'disabled' : ''}>
+          ${state.currentQ < 9 ? 'Avanti →' : playerIdx === 0 ? 'Completo ✓' : 'Vedi risultati ✦'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function selectOption(i) {
+  const p = state.currentPlayer;
+  state.answers[p][state.currentQ] = i;
+  render();
+}
+
+function prevQ() {
+  if (state.currentQ > 0) { state.currentQ--; render(); }
+  else if (state.currentPlayer === 0) { state.phase = 'setup'; render(); }
+}
+
+function nextQ() {
+  const p = state.currentPlayer;
+  if (state.answers[p][state.currentQ] === undefined) return;
+  if (state.currentQ < 9) { state.currentQ++; render(); }
+  else {
+    if (p === 0) { state.phase = 'transition'; state.currentQ = 0; state.currentPlayer = 1; render(); }
+    else { state.phase = 'results'; render(); }
+  }
+}
+
+function renderTransition() {
+  root.innerHTML = `
+    <div class="transition-screen">
+      <span class="done-icon">✦</span>
+      <h2>${state.names[0]} ha completato il questionario</h2>
+      <p>Ora è il turno di <strong>${state.names[1]}</strong>. Le domande sono le stesse, ma è importante che risponda in modo autonomo e sincero.</p>
+      <button class="btn-primary" onclick="startP2()">Inizia per ${state.names[1]} →</button>
+    </div>
+  `;
+}
+
+function startP2() { state.phase = 'quiz2'; render(); }
+
+function renderResults() {
+  const s1 = computeScores(state.answers[0]);
+  const s2 = computeScores(state.answers[1]);
+  const { overall, breakdown } = calcCompatibility(s1, s2);
+  const { label, color } = getCompatibilityLabel(overall);
+  const analysis = generateAnalysis(s1, s2, state.names, overall);
+  const type1 = getPersonalityType(s1);
+  const type2 = getPersonalityType(s2);
+
+  const circumference = 2 * Math.PI * 70; // r=70
+  const dashOffset = circumference * (1 - overall / 100);
+
+  root.innerHTML = `
+    <div class="results-screen">
+      <div class="results-header">
+        <div class="compatibility-ring">
+          <svg viewBox="0 0 160 160">
+            <circle class="ring-bg" cx="80" cy="80" r="70"/>
+            <circle class="ring-fill" cx="80" cy="80" r="70"
+              stroke="${color}"
+              stroke-dasharray="${circumference}"
+              stroke-dashoffset="${circumference}"
+              id="ringAnim"/>
+          </svg>
+          <div class="ring-center">
+            <div class="ring-pct" id="pctCounter">0%</div>
+            <div class="ring-label">Compatibilità</div>
+          </div>
+        </div>
+
+        <div class="results-title">${label}</div>
+        <div class="results-subtitle">${state.names[0]} &amp; ${state.names[1]} · ${state.relType}</div>
+      </div>
+
+      <div class="players-row">
+        <div class="player-result-card">
+          <div class="prn">${state.names[0]}</div>
+          <div class="prt">${type1}</div>
+        </div>
+        <div class="vs-badge">✦</div>
+        <div class="player-result-card">
+          <div class="prn">${state.names[1]}</div>
+          <div class="prt">${type2}</div>
+        </div>
+      </div>
+
+      <div class="scores-grid">
+        ${breakdown.map(d => `
+          <div class="score-card">
+            <div class="sc-label">${d.label}</div>
+            <div class="sc-bar"><div class="sc-fill" style="width:0%;background:linear-gradient(90deg,${color},${color}99)" data-pct="${d.pct}"></div></div>
+            <div class="sc-pct">${d.pct}%</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="analysis-block">
+        <h4>✦ Punti di forza</h4>
+        <p>${analysis.punti}</p>
+      </div>
+
+      <div class="analysis-block">
+        <h4>⚡ Aree di attenzione</h4>
+        <p>${analysis.sfide}</p>
+      </div>
+
+      <div class="analysis-block">
+        <h4>◎ Consiglio psicologico</h4>
+        <p>${analysis.consiglio}</p>
+      </div>
+
+      <div class="reset-area">
+        <button class="btn-ghost" onclick="resetAll()">← Nuovo test</button>
+      </div>
+    </div>
+  `;
+
+  // Animate ring
+  setTimeout(() => {
+    const ring = document.getElementById('ringAnim');
+    if (ring) ring.style.strokeDashoffset = dashOffset;
+
+    // Animate counter
+    let start = 0;
+    const el = document.getElementById('pctCounter');
+    const interval = setInterval(() => {
+      start += 2;
+      if (start >= overall) { start = overall; clearInterval(interval); }
+      if (el) el.textContent = start + '%';
+    }, 20);
+
+    // Animate bars
+    setTimeout(() => {
+      document.querySelectorAll('.sc-fill').forEach(bar => {
+        bar.style.transition = 'width 1s ease';
+        bar.style.width = bar.dataset.pct + '%';
+      });
+    }, 300);
+  }, 100);
+}
+
+function resetAll() {
+  state = { phase:'setup', relType:'romantica', names:['',''], answers:[[],[]], currentQ:0, currentPlayer:0 };
+  render();
+}
+
+// Init
+render();
+</script>
+
+</body>
+</html>
